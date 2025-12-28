@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics Proficiency Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'sans-serif'],
+                        'display': ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        'dark-bg': 'hsl(220, 20%, 8%)',
+                        'dark-card': 'hsl(220, 15%, 15%)',
+                        'text-light': 'hsl(210, 30%, 85%)',
+                        'primary-accent': 'hsl(180, 70%, 50%)',
+                        'secondary-accent': 'hsl(30, 90%, 60%)',
+                        'progress-low': 'hsl(0, 70%, 50%)',
+                        'progress-mid': 'hsl(40, 90%, 60%)',
+                        'progress-high': 'hsl(140, 70%, 50%)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes pulse-light {
+            0%, 100% { text-shadow: 0 0 5px hsl(180, 70%, 50%, 0.5), 0 0 10px hsl(180, 70%, 50%, 0.3); }
+            50% { text-shadow: 0 0 10px hsl(180, 70%, 50%, 0.8), 0 0 20px hsl(180, 70%, 50%, 0.5); }
+        }
+        .animate-pulse-light { animation: pulse-light 3s infinite ease-in-out; }
+
+        input[type="range"] {
+            -webkit-appearance: none; appearance: none; width: 100%; height: 8px;
+            background: linear-gradient(to right, var(--tw-primary-accent) var(--value), theme('colors.dark-card') var(--value));
+            border-radius: 5px; outline: none; transition: background 0.2s ease-in-out;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; appearance: none; width: 20px; height: 20px; border-radius: 50%;
+            background: theme('colors.primary-accent'); cursor: grab; border: 2px solid theme('colors.text-light');
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.5); transition: all 0.2s ease-in-out;
+        }
+        input[type="range"]:hover::-webkit-slider-thumb {
+            background: theme('colors.secondary-accent'); box-shadow: 0 0 8px rgba(255, 165, 0, 0.7); transform: scale(1.1);
+        }
+        .topic-card { transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; }
+        .topic-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3), 0 0 15px hsl(180, 70%, 50%, 0.5); }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-dark-bg text-text-light font-sans min-h-screen p-4 sm:p-8">
+    <header class="text-center mb-12 py-8 bg-dark-card rounded-xl shadow-lg border border-primary-accent/30 glassmorphism">
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-display font-bold text-primary-accent leading-tight tracking-wider animate-pulse-light">
+            Physics Proficiency Tracker
+        </h1>
+        <p class="mt-4 text-lg sm:text-xl text-text-light/80">Track your mastery across diverse physics domains.</p>
+        <button onclick="resetData()" class="mt-4 px-4 py-2 text-sm bg-red-900/50 hover:bg-red-700/50 text-red-200 rounded border border-red-500/30 transition">Reset All Data</button>
+    </header>
+
+    <main id="main-content" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 max-w-7xl mx-auto">
+        </main>
+
+    <script>
+        // --- DATA SECTION ---
+        const rawPhysicsTopics = `MECÂNICA
+Curva de perseguição
+Coordenadas polares
+Coordenadas esféricas
+Coordenadas cilíndricas
+Colisões (nível hard com análise vetorial)
+Análise energética para MHS
+Oscilações acopladas
+Oscilações amortecidas
+Oscilações forçadas
+Rotação Cinemática (CIR)
+Dinâmica da rotação (Direção do L fixa)
+Precessão (Direção do L variando)
+Forças centrais - Potencial efetivo
+Forças centrais - Equações do movimento
+Forças centrais - Cônicas
+
+RELATIVIDADE RESTRITA
+Transformações de Lorentz
+Matrizes de transformação
+Efeito Doppler (qualquer direção)
+Energia
+Momento
+2ª Lei de Newton modificada
+
+MATEMÁTICA (FERRAMENTAL)
+Derivadas
+Integrais
+Diferenciais
+Equações Diferenciais
+Matrizes - Multiplicação
+Matrizes - Determinante
+Gradiente (Nabla)
+Divergente (Nabla)
+Rotacional (Nabla)
+Teorema de Gauss
+Teorema de Stokes
+Teorema do Gradiente
+Equação de Laplace
+Análise de Fourier
+Números complexos
+Polinômios
+Analisar derivadas
+Construção de gráficos
+Método da iteração simples
+
+ÓPTICA GEOMÉTRICA E FÍSICA
+Reflexão
+Lei de Snell
+Índice de refração variável (Interfaces planas)
+Índice de refração variável (Interfaces circulares)
+Aparato óptico - Lentes
+Aparato óptico - Espelhos
+Birrefringência
+Anisotropias ópticas
+Equações de Fresnel
+Interferômetros (Fabry-Perot)
+Interferômetros (Michelson)
+Difração (Fenda simples)
+Difração (Fenda dupla)
+Difração (Redes)
+Polarização
+
+ELETRICIDADE
+Cálculo de campo elétrico
+Lei de Gauss (Divergência e análises)
+Cálculo de potencial elétrico
+Materiais condutores
+Condições de contorno (Condutores)
+Equação de Laplace
+Teorema da Unicidade
+Método da Carga Imagem com recorrências
+Dipolos elétricos (Campo)
+Dipolos elétricos (Potencial)
+Dipolos elétricos (Força)
+Dipolos elétricos (Energia)
+Linhas de campo
+Linhas equipotenciais
+Multipolos elétricos
+Dielétricos - Vetor Polarização
+Dielétricos - Vetor Deslocamento (D)
+Dielétricos - Condições de contorno
+Dielétricos em campos elétricos
+
+MAGNETISMO
+Vetor J (Densidade de corrente)
+Cálculo de campo magnético (Biot-Savart)
+Lei de Ampère
+Solenoides
+Bobinas
+Lei de Gauss para o magnetismo
+Indutância mútua
+Autoindutância
+Supercondutores
+Magnetismo na matéria - Vetor M
+Magnetismo na matéria - Vetor H
+Condições de contorno (Magnetismo)
+Ferromagnetismo
+Materiais magnéticos em campos externos
+Curva de histerese
+
+CIRCUITOS ELÉTRICOS
+Leis de Kirchhoff
+Geradores elétricos
+Receptores elétricos
+Teorema de Thévenin
+Componentes passivos - Resistores (R)
+Componentes passivos - Capacitores (C)
+Componentes passivos - Indutores (L)
+Circuitos DC (RC)
+Circuitos DC (RL)
+Circuitos DC (LC)
+Circuitos AC (RLC)
+Diodos
+Transistores
+Circuitos lógicos
+Circuitos magnéticos
+
+ONDAS ELETROMAGNÉTICAS
+Equações de Maxwell
+Guias de onda
+Relações de dispersão
+Atenuação
+Condições de contorno (Ondas)
+Transmissão
+Reflexão
+Equações de Fresnel
+Evanescência
+Zonas de Fresnel
+Princípio de Huygens
+Integrais de difração
+Aplicações com Fourier
+
+TERMOLOGIA E FÍSICA ESTATÍSTICA
+Trocas de calor (Capacidades variáveis)
+Dilatação térmica (Exponencial)
+Termodinâmica clássica (Gases)
+Termodinâmica clássica (Transformações)
+Relação de Mayer
+Politrópicas
+1ª Lei da Termodinâmica (Trabalho)
+1ª Lei da Termodinâmica (Calor)
+1ª Lei da Termodinâmica (Energia)
+2ª Lei da Termodinâmica
+Desigualdade de Clausius
+Entropia
+Máquinas térmicas
+Ciclos
+Diagrama PV
+Diagrama VT
+Diagrama TS
+Física Estatística
+Grandezas estatísticas
+Distribuição de Boltzmann
+Função de partição
+Funções de estado
+
+ONDULATÓRIA (MECÂNICA)
+Ondas transversais em cordas
+Ondas longitudinais em meios
+Equação de onda
+Relação de dispersão
+Velocidade de fase
+Velocidade de grupo
+Condições de contorno
+Energia em ondas
+Análise de Fourier (Ondulatória)
+Ondas estacionárias
+
+FÍSICA QUÂNTICA
+Radiação de Corpo Negro
+Catástrofe Ultravioleta
+Efeito Fotoelétrico
+Efeito Compton
+Dualidade Onda-Partícula
+Hipótese de de Broglie
+Modelo Atômico de Bohr
+Princípio da Incerteza de Heisenberg
+Função de Onda
+Interpretação de Born
+Equação de Schrödinger (1D Independente do tempo)
+Poço de Potencial Infinito
+Poço de Potencial Finito
+Oscilador Harmônico Quântico
+Tunelamento Quântico`;
+
+        const sections = rawPhysicsTopics.split('\n\n').filter(s => s.trim() !== '');
+        const physicsData = sections.map(section => {
+            const lines = section.split('\n').filter(l => l.trim() !== '');
+            return { topic: lines[0].trim(), subtopics: lines.slice(1).map(s => s.trim()) };
+        });
+
+        // --- STORAGE LOGIC ---
+        // Load data from LocalStorage
+        let savedProgress = JSON.parse(localStorage.getItem('physicsTrackerData')) || {};
+
+        function saveToStorage() {
+            localStorage.setItem('physicsTrackerData', JSON.stringify(savedProgress));
+        }
+
+        function resetData() {
+            if(confirm("Are you sure you want to reset all progress?")) {
+                localStorage.removeItem('physicsTrackerData');
+                savedProgress = {};
+                location.reload();
+            }
+        }
+
+        // Helper to create a unique key for each subtopic to save/load
+        function generateKey(topic, subtopic) {
+            return `${topic}|${subtopic}`.replace(/\s+/g, '_');
+        }
+
+        // --- RENDER LOGIC ---
+        const mainContent = document.getElementById('main-content');
+
+        function getProficiencyColorClass(percentage) {
+            if (percentage < 30) return 'text-progress-low';
+            if (percentage < 70) return 'text-progress-mid';
+            return 'text-progress-high';
+        }
+
+        function updateProficiency(topicCardElement) {
+            const sliders = topicCardElement.querySelectorAll('input[type="range"]');
+            if (sliders.length === 0) return;
+            
+            let totalProficiency = 0;
+            sliders.forEach(slider => {
+                totalProficiency += parseInt(slider.value, 10);
+            });
+            const averageProficiency = Math.round(totalProficiency / sliders.length);
+
+            const proficiencyDisplay = topicCardElement.querySelector('.proficiency-display');
+            if (proficiencyDisplay) {
+                proficiencyDisplay.textContent = `Overall Proficiency: ${averageProficiency}%`;
+                proficiencyDisplay.className = `proficiency-display text-2xl font-display font-semibold mb-4 text-center rounded-lg p-2 transition-colors duration-300 ${getProficiencyColorClass(averageProficiency)} glassmorphism`;
+            }
+        }
+
+        physicsData.forEach(data => {
+            const topicCard = document.createElement('div');
+            topicCard.className = 'topic-card bg-dark-card rounded-xl shadow-lg p-6 border border-primary-accent/20 hover:border-primary-accent/60';
+            
+            // Build subtopics HTML
+            const subtopicsHtml = data.subtopics.map(subtopic => {
+                const storageKey = generateKey(data.topic, subtopic);
+                const savedValue = savedProgress[storageKey] !== undefined ? savedProgress[storageKey] : 0; // Default to 0
+                
+                return `
+                    <div class="flex flex-col sm:flex-row items-center gap-3">
+                        <span class="text-text-light text-lg font-medium w-full sm:w-1/2 lg:w-2/5 text-left">${subtopic}</span>
+                        <div class="relative flex-grow w-full sm:w-1/2 lg:w-3/5">
+                            <input type="range" min="0" max="100" value="${savedValue}" 
+                                   data-key="${storageKey}"
+                                   class="w-full h-8 cursor-pointer" 
+                                   style="--value: ${savedValue}%;">
+                            <span class="absolute right-0 -bottom-6 text-sm text-text-light/70 slider-value">${savedValue}%</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            topicCard.innerHTML = `
+                <h2 class="text-3xl font-display font-bold mb-4 text-primary-accent border-b border-primary-accent/30 pb-2">
+                    ${data.topic}
+                </h2>
+                <div class="proficiency-display text-2xl font-display font-semibold mb-4 text-center rounded-lg p-2 glassmorphism">
+                    Overall Proficiency: 0%
+                </div>
+                <div class="space-y-4">
+                    ${subtopicsHtml}
+                </div>
+            `;
+
+            mainContent.appendChild(topicCard);
+
+            const sliders = topicCard.querySelectorAll('input[type="range"]');
+            sliders.forEach(slider => {
+                const valueSpan = slider.nextElementSibling;
+                
+                slider.addEventListener('input', (event) => {
+                    const value = event.target.value;
+                    const key = event.target.dataset.key;
+                    
+                    // Update UI
+                    event.target.style.setProperty('--value', `${value}%`);
+                    valueSpan.textContent = `${value}%`;
+                    updateProficiency(topicCard);
+                    
+                    // Update Storage
+                    savedProgress[key] = parseInt(value, 10);
+                    saveToStorage();
+                });
+            });
+
+            // Initialize calculation on load
+            updateProficiency(topicCard);
+        });
+    </script>
+</body>
+</html>
